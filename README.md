@@ -441,6 +441,7 @@ By combining intuitive task management with Business Intelligence-inspired repor
 
 ### ⭐ If you like this project, consider giving it a star!
 
-Made with ❤️ by Team MIND
+Made by Yash Gaikwad and Purva Jadhav under the guidance and mentorship of Prof Aparna Torade
+
 
 </div>
