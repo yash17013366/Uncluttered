@@ -1,5 +1,3 @@
-# Uncluttered
-
 <div align="center">
 
 # 🚀 Uncluttered
