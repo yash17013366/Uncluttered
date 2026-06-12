@@ -1,8 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { BarChart3, TrendingUp, Users, Clock, Target, Download, Calendar, Filter } from 'lucide-react';
+import { BarChart3, TrendingUp, Clock, Target, Download, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 import { mockIssues, mockUsers } from '../../data/mockData';
 import { http } from '../../api/http';
 import { listProjects } from '../../api/projects';
+import EmployeeAppraisalCard from './EmployeeAppraisalCard';
+import ProjectCharts from './ProjectCharts';
+import PerformanceTrends from './PerformanceTrends';
+import TeamOverviewCharts from './TeamOverviewCharts';
+import ContributorLeaderboard from './ContributorLeaderboard';
 
 interface ChartData {
   labels: string[];
@@ -27,6 +32,10 @@ interface Metric {
 const ReportingDashboard: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState('all');
   const [dateRange, setDateRange] = useState('30d');
+  const [showProjectCharts, setShowProjectCharts] = useState(true);
+  const [showPerformanceTrends, setShowPerformanceTrends] = useState(true);
+  const [showTeamOverview, setShowTeamOverview] = useState(true);
+  const [showEmployeePerformance, setShowEmployeePerformance] = useState(true);
   const [metrics, setMetrics] = useState<Metric[]>([]);
   const [projects, setProjects] = useState<any[]>([]);
   const [statusCounts, setStatusCounts] = useState<any>({ todo:0, 'in-progress':0, 'peer-review':0, done:0 });
@@ -218,163 +227,94 @@ const ReportingDashboard: React.FC = () => {
 
   const teamPerformance = getTeamPerformance();
 
+  const toggleSectionVisibility = (section: 'project' | 'performanceTrends' | 'teamOverview' | 'employee') => {
+    if (section === 'project') {
+      setShowProjectCharts((prev) => !prev);
+      return;
+    }
+    if (section === 'performanceTrends') {
+      setShowPerformanceTrends((prev) => !prev);
+      return;
+    }
+    if (section === 'teamOverview') {
+      setShowTeamOverview((prev) => !prev);
+      return;
+    }
+    setShowEmployeePerformance((prev) => !prev);
+  };
+
   return (
     <div className="p-6 space-y-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Analytics & Reports</h1>
-          <p className="text-gray-600 dark:text-gray-400">Track project performance and team productivity</p>
-        </div>
-        
-        <div className="flex items-center space-x-3">
-          {/* Filters */}
-          <div className="flex items-center space-x-2">
-            <Filter className="w-4 h-4 text-gray-400" />
-            <select
-              value={selectedProject}
-              onChange={(e) => setSelectedProject(e.target.value)}
-              className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus-ring bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-            >
-              <option value="all">All Projects</option>
-              {projects.map(project => (
-                <option key={(project as any)._id} value={(project as any)._id}>
-                  {project.name}
-                </option>
-              ))}
-            </select>
-            
-            <select
-              value={dateRange}
-              onChange={(e) => setDateRange(e.target.value)}
-              className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus-ring bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-            >
-              <option value="7d">Last 7 days</option>
-              <option value="30d">Last 30 days</option>
-              <option value="90d">Last 90 days</option>
-              <option value="1y">Last year</option>
-            </select>
-          </div>
-          
-          <button className="btn-secondary flex items-center space-x-2">
-            <Download className="w-4 h-4" />
-            <span>Export</span>
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Analytics & reporting</h1>
+        <p className="text-gray-600 dark:text-gray-400">Project: Alpha Dashboard  |  Sprint 6  |  Apr 2025</p>
+      </div>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Contributor leaderboard</h2>
+        <ContributorLeaderboard />
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Project charts</h2>
+          <button
+            type="button"
+            onClick={() => toggleSectionVisibility('project')}
+            className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white p-2 text-gray-600 transition hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+            aria-label={showProjectCharts ? 'Collapse project charts' : 'Expand project charts'}
+          >
+            {showProjectCharts ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
         </div>
-      </div>
+        {showProjectCharts && <ProjectCharts />}
+      </section>
 
-      {/* Metrics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {metrics.map((metric, index) => (
-          <div key={index} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-soft transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <div className={`p-3 rounded-lg ${metric.color}`}>
-                {metric.icon}
-              </div>
-              <div className={`flex items-center space-x-1 text-sm ${
-                metric.trend === 'up' ? 'text-green-600' : 
-                metric.trend === 'down' ? 'text-red-600' : 'text-gray-600'
-              }`}>
-                <TrendingUp className={`w-4 h-4 ${
-                  metric.trend === 'down' ? 'rotate-180' : ''
-                }`} />
-                <span>{Math.abs(metric.change)}%</span>
-              </div>
-            </div>
-            
-            <div>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">{metric.value}</p>
-              <p className="text-sm text-gray-600 dark:text-gray-400">{metric.label}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Status Distribution */}
-        <SimpleBarChart 
-          data={getStatusDistribution()} 
-          title="Issues by Status" 
-        />
-        
-        {/* Priority Distribution */}
-        <SimpleBarChart 
-          data={getPriorityDistribution()} 
-          title="Issues by Priority" 
-        />
-      </div>
-
-      {/* Team Performance */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Team Performance</h3>
-          <div className="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
-            <Users className="w-4 h-4" />
-            <span>{teamPerformance.length} team members</span>
-          </div>
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Performance trends</h2>
+          <button
+            type="button"
+            onClick={() => toggleSectionVisibility('performanceTrends')}
+            className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white p-2 text-gray-600 transition hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+            aria-label={showPerformanceTrends ? 'Collapse performance trends' : 'Expand performance trends'}
+          >
+            {showPerformanceTrends ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </button>
         </div>
-        
-        <div className="space-y-4">
-          {teamPerformance.map((member, index) => (
-            <div key={index} className="flex items-center space-x-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <img
-                src={member.avatar}
-                alt={member.name}
-                className="w-10 h-10 rounded-full"
-              />
-              
-              <div className="flex-1">
-                <div className="flex items-center justify-between mb-2">
-                  <h4 className="font-medium text-gray-900 dark:text-white">{member.name}</h4>
-                  <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                    {member.completionRate}% completion rate
-                  </span>
-                </div>
-                
-                <div className="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
-                  <span>{member.total} total issues</span>
-                  <span>{member.completed} completed</span>
-                  <span>{member.inProgress} in progress</span>
-                </div>
-                
-                <div className="mt-2 w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
-                  <div
-                    className="bg-gradient-to-r from-purple-500 to-blue-500 h-2 rounded-full transition-all duration-500"
-                    style={{ width: `${member.completionRate}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+        {showPerformanceTrends && <PerformanceTrends />}
+      </section>
 
-      {/* Recent Activity */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recent Activity</h3>
-        
-        <div className="space-y-3">
-          {recentIssues.slice(0, 5).map((row: any, index: number) => (
-            <div key={index} className="flex items-center space-x-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
-              <div className={`w-2 h-2 rounded-full bg-purple-500`} />
-              
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
-                  {row._id}
-                </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Trend sample
-                </p>
-              </div>
-              
-              <span className={`px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-400`}>
-                Activity
-              </span>
-            </div>
-          ))}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Team overview</h2>
+          <button
+            type="button"
+            onClick={() => toggleSectionVisibility('teamOverview')}
+            className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white p-2 text-gray-600 transition hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+            aria-label={showTeamOverview ? 'Collapse team overview' : 'Expand team overview'}
+          >
+            {showTeamOverview ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </button>
         </div>
-      </div>
+        {showTeamOverview && <TeamOverviewCharts />}
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Employee performance</h2>
+          <button
+            type="button"
+            onClick={() => toggleSectionVisibility('employee')}
+            className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white p-2 text-gray-600 transition hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+            aria-label={showEmployeePerformance ? 'Collapse employee performance' : 'Expand employee performance'}
+          >
+            {showEmployeePerformance ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </button>
+        </div>
+        {showEmployeePerformance && <EmployeeAppraisalCard />}
+      </section>
     </div>
   );
 };

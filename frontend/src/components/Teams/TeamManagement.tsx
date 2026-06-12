@@ -12,9 +12,10 @@ interface TeamMember extends User {
 
 interface TeamManagementProps {
   projectId?: string;
+  onMembersChanged?: (members: Array<{ _id: string; name: string }>) => void;
 }
 
-const TeamManagement: React.FC<TeamManagementProps> = ({ projectId }) => {
+const TeamManagement: React.FC<TeamManagementProps> = ({ projectId, onMembersChanged }) => {
   const toast = useToast();
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -49,6 +50,7 @@ const TeamManagement: React.FC<TeamManagementProps> = ({ projectId }) => {
         joinedAt: m.createdAt || new Date().toISOString()
       }));
       setTeamMembers(formatted);
+      onMembersChanged?.(formatted.map((m) => ({ _id: m.id, name: m.name })));
     } catch (e: any) {
       console.error(e);
       toast.error('Failed to load team members');
@@ -126,6 +128,32 @@ const TeamManagement: React.FC<TeamManagementProps> = ({ projectId }) => {
     }
   };
 
+  const handleAddDemoMembers = async () => {
+    if (!projectId) return;
+    const demoMembers = [
+      { name: 'Sneha Iyer', email: 'sneha.iyer@uncluttered.demo', role: 'member' },
+      { name: 'Priya Sharma', email: 'priya.sharma@uncluttered.demo', role: 'member' },
+      { name: 'Arjun Mehta', email: 'arjun.mehta@uncluttered.demo', role: 'maintainer' },
+      { name: 'Rohan Das', email: 'rohan.das@uncluttered.demo', role: 'member' }
+    ];
+
+    try {
+      for (const demo of demoMembers) {
+        let user: any;
+        try {
+          user = await findUserByEmail(demo.email);
+        } catch {
+          user = await createUser(demo.name, demo.email);
+        }
+        await addProjectMember(projectId, user._id || user.id, demo.role);
+      }
+      toast.success('Demo team members added to project');
+      await loadMembers();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to add demo members');
+    }
+  };
+
   const getRoleColor = (role: string) => {
     switch (role) {
       case 'owner': return 'text-purple-600 bg-purple-50 dark:text-purple-400 dark:bg-purple-900/20';
@@ -163,13 +191,21 @@ const TeamManagement: React.FC<TeamManagementProps> = ({ projectId }) => {
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Team Management</h1>
             <p className="text-gray-600 dark:text-gray-400">Manage your team members and their roles</p>
           </div>
-          <button
-            onClick={() => setShowAddForm(true)}
-            className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add People</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleAddDemoMembers}
+              className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+            >
+              Add demo members
+            </button>
+            <button
+              onClick={() => setShowAddForm(true)}
+              className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add People</span>
+            </button>
+          </div>
         </div>
       </div>
 

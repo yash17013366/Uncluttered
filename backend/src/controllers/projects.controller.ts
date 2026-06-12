@@ -47,7 +47,11 @@ export const listMembers = async (req: any, res: any) => {
 
 export const addMember = async (req: any, res: any) => {
 	const { userId, role } = req.body;
-	const m = await Membership.create({ projectId: req.params.id, userId, role: role || 'member' });
+	const m = await Membership.findOneAndUpdate(
+		{ projectId: req.params.id, userId },
+		{ $set: { role: role || 'member' } },
+		{ upsert: true, new: true, setDefaultsOnInsert: true }
+	);
 	return ok(res, m);
 };
 

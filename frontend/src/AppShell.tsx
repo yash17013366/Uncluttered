@@ -13,10 +13,10 @@ import Backdrop from './components/Marketing/Backdrop';
 // Page Components
 import Dashboard from './components/Dashboard/Dashboard';
 import KanbanBoard from './components/Board/KanbanBoard';
-import Backlog from './components/Board/Backlog';
 import IssueDetail from './components/Issues/IssueDetail';
 import IssueForm from './components/Issues/IssueForm';
 import TeamManagement from './components/Teams/TeamManagement';
+import Settings from './components/Settings/Settings';
 
 // New Advanced Components
 import AdvancedSearch from './components/Search/AdvancedSearch';
@@ -393,16 +393,6 @@ const handleIssueFormSubmit = async (issueData: Partial<Issue>) => {
 						onNavigate={(tab) => setCurrentPage(tab === 'board' ? 'projects' : tab)}
 					/>
 				);
-			case 'backlog':
-				return (
-					<Backlog
-						issues={issues}
-						onIssueClick={handleIssueClick}
-						onCreateIssue={handleCreateIssue}
-						onNavigate={(tab) => setCurrentPage(tab === 'board' ? 'projects' : tab)}
-					/>
-				);
-
 			case 'issue-detail':
 				return selectedIssue ? (
 					<IssueDetail 
@@ -428,15 +418,15 @@ const handleIssueFormSubmit = async (issueData: Partial<Issue>) => {
 				return <CalendarTimeline />;
 
 			case 'teams':
-				return <TeamManagement projectId={activeProjectId} />;
+				return (
+					<TeamManagement
+						projectId={activeProjectId}
+						onMembersChanged={(updatedMembers) => setMembers(updatedMembers)}
+					/>
+				);
 
             case 'settings':
-				return (
-                    <div className="p-6 bg-gray-50 dark:bg-transparent min-h-screen">
-						<h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Settings</h1>
-						<p className="text-gray-600 dark:text-gray-400">Project settings and configuration options.</p>
-					</div>
-				);
+				return <Settings />;
 
 			default:
 				return <Dashboard 

@@ -24,7 +24,6 @@ const Sidebar: React.FC<SidebarProps> = ({ currentPage, onPageChange, isCollapse
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: Home },
     { id: 'projects', label: 'Board', icon: FolderOpen },
-    { id: 'backlog', label: 'Backlog', icon: FolderOpen },
     { id: 'calendar', label: 'Calendar', icon: CalendarIcon },
     { id: 'reports', label: 'Reports', icon: BarChart3 },
     { id: 'teams', label: 'Teams', icon: Users },
