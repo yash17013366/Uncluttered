@@ -412,7 +412,7 @@ const handleIssueFormSubmit = async (issueData: Partial<Issue>) => {
 				);
 
 			case 'reports':
-				return <ReportingDashboard />;
+				return <ReportingDashboard userRole={userRole} />;
 
 			case 'calendar':
 				return <CalendarTimeline />;

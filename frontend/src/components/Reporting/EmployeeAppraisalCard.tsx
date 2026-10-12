@@ -1,5 +1,10 @@
 import React, { useMemo, useState } from 'react';
+import { Download } from 'lucide-react';
 import RadarChart from './RadarChart';
+
+interface EmployeeAppraisalCardProps {
+  onDownloadReport?: (memberId?: string) => void;
+}
 
 type MemberRole = 'owner' | 'maintainer' | 'member';
 
@@ -194,7 +199,7 @@ const getDerivedStatsForRange = (stats: MemberStats, months: number): MemberStat
   };
 };
 
-const EmployeeAppraisalCard: React.FC = () => {
+const EmployeeAppraisalCard: React.FC<EmployeeAppraisalCardProps> = ({ onDownloadReport }) => {
   const [expandedMemberIds, setExpandedMemberIds] = useState<Record<string, boolean>>({});
   const [selectedMonthByMember, setSelectedMonthByMember] = useState<Record<string, number>>({});
   const [rangeFilter, setRangeFilter] = useState<RangeFilter>('this-month');
@@ -232,17 +237,29 @@ const EmployeeAppraisalCard: React.FC = () => {
           <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Team appraisals</h3>
           <p className="text-sm text-gray-500 dark:text-gray-400">Performance overview for the current delivery cycle.</p>
         </div>
-        <select
-          value={rangeFilter}
-          onChange={(event) => setRangeFilter(event.target.value as RangeFilter)}
-          className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200 md:w-52"
-        >
-          {RANGE_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <div className="flex items-center gap-3">
+          {onDownloadReport && (
+            <button
+              type="button"
+              onClick={() => onDownloadReport()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300 dark:hover:bg-indigo-900/50"
+            >
+              <Download className="h-4 w-4" />
+              <span>Download Report</span>
+            </button>
+          )}
+          <select
+            value={rangeFilter}
+            onChange={(event) => setRangeFilter(event.target.value as RangeFilter)}
+            className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200 md:w-52"
+          >
+            {RANGE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800 md:grid-cols-3">
@@ -416,13 +433,26 @@ const EmployeeAppraisalCard: React.FC = () => {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => toggleExpanded(member.id)}
-                className="w-full rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
-              >
-                {isExpanded ? 'Hide full appraisal' : 'View full appraisal'}
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleExpanded(member.id)}
+                  className="flex-1 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+                >
+                  {isExpanded ? 'Hide full appraisal' : 'View full appraisal'}
+                </button>
+                {onDownloadReport && (
+                  <button
+                    type="button"
+                    onClick={() => onDownloadReport(member.id)}
+                    title={'Download ' + member.name + "'s PDF Report"}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300 dark:hover:bg-indigo-900/50"
+                  >
+                    <Download className="h-4 w-4" />
+                    <span>PDF</span>
+                  </button>
+                )}
+              </div>
 
               {isExpanded && (
                 <div className="mt-5 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/30">

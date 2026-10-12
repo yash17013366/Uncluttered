@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BarChart3, TrendingUp, Clock, Target, Download, Filter, ChevronDown, ChevronUp } from 'lucide-react';
+import { BarChart3, TrendingUp, Clock, Target, Download, Filter, ChevronDown, ChevronUp, ShieldCheck } from 'lucide-react';
 import { mockIssues, mockUsers } from '../../data/mockData';
 import { http } from '../../api/http';
 import { listProjects } from '../../api/projects';
@@ -8,6 +8,7 @@ import ProjectCharts from './ProjectCharts';
 import PerformanceTrends from './PerformanceTrends';
 import TeamOverviewCharts from './TeamOverviewCharts';
 import ContributorLeaderboard from './ContributorLeaderboard';
+import EmployeeReportModal from './EmployeeReportModal';
 
 interface ChartData {
   labels: string[];
@@ -29,7 +30,14 @@ interface Metric {
   color: string;
 }
 
-const ReportingDashboard: React.FC = () => {
+interface ReportingDashboardProps {
+  userRole?: string;
+}
+
+const ReportingDashboard: React.FC<ReportingDashboardProps> = ({ userRole }) => {
+  const isAdmin = userRole === 'admin';
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [selectedReportMemberId, setSelectedReportMemberId] = useState<string | undefined>(undefined);
   const [selectedProject, setSelectedProject] = useState('all');
   const [dateRange, setDateRange] = useState('30d');
   const [showProjectCharts, setShowProjectCharts] = useState(true);
@@ -245,10 +253,33 @@ const ReportingDashboard: React.FC = () => {
 
   return (
     <div className="p-6 space-y-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+      {/* Employee Report Modal */}
+      {showReportModal && (
+        <EmployeeReportModal
+          initialMemberId={selectedReportMemberId}
+          onClose={() => setShowReportModal(false)}
+        />
+      )}
+
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Analytics & reporting</h1>
-        <p className="text-gray-600 dark:text-gray-400">Project: Alpha Dashboard  |  Sprint 6  |  Apr 2025</p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Analytics &amp; reporting</h1>
+          <p className="text-gray-600 dark:text-gray-400">Project: Alpha Dashboard  |  Sprint 6  |  Apr 2025</p>
+        </div>
+        <button
+          type="button"
+          id="admin-download-report-btn"
+          onClick={() => {
+            setSelectedReportMemberId(undefined);
+            setShowReportModal(true);
+          }}
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:from-indigo-700 hover:to-purple-700 hover:shadow-indigo-500/40 active:scale-95 cursor-pointer"
+        >
+          <ShieldCheck className="h-4 w-4" />
+          <Download className="h-4 w-4" />
+          <span>Download Employee Report</span>
+        </button>
       </div>
 
       <section className="space-y-4">
@@ -313,7 +344,14 @@ const ReportingDashboard: React.FC = () => {
             {showEmployeePerformance ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
         </div>
-        {showEmployeePerformance && <EmployeeAppraisalCard />}
+        {showEmployeePerformance && (
+          <EmployeeAppraisalCard
+            onDownloadReport={(memberId) => {
+              setSelectedReportMemberId(memberId);
+              setShowReportModal(true);
+            }}
+          />
+        )}
       </section>
     </div>
   );
